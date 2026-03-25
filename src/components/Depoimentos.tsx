@@ -79,7 +79,7 @@ export default function Depoimentos() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
         <motion.div
-          className="text-center mb-4 sm:mb-6 lg:mb-8"
+          className="text-center mb-16 sm:mb-20 lg:mb-24"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.2 }}

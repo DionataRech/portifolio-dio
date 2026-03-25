@@ -7,6 +7,13 @@ export default function Contato() {
   const [formData, setFormData] = useState({
     nome: "",
     email: "",
+    telefone: "",
+    preferencias: {
+      whatsapp: true,
+      ligacao: false,
+      video: false,
+      email: false,
+    },
     mensagem: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -22,8 +29,14 @@ export default function Contato() {
 
     if (!formData.email.trim()) {
       newErrors.email = "Este campo e obrigatorio";
-    } else if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(formData.email)) {
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       newErrors.email = "Por favor, insira um email valido";
+    }
+
+    if (!formData.telefone.trim()) {
+      newErrors.telefone = "Este campo e obrigatorio";
+    } else if (!/^\(\d{2}\) \d{5}-\d{4}$/.test(formData.telefone)) {
+      newErrors.telefone = "Formato: (51) 98111-9685";
     }
 
     if (!formData.mensagem.trim()) {
@@ -41,20 +54,91 @@ export default function Contato() {
 
     setIsSubmitting(true);
 
-    await new Promise((resolve) => setTimeout(resolve, 2000));
+    try {
+      // Enviar para Formspree
+      const response = await fetch("https://formspree.io/f/xzdkbdaq", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          nome: formData.nome,
+          email: formData.email,
+          telefone: formData.telefone,
+          preferencias: formData.preferencias,
+          mensagem: formData.mensagem,
+          _subject: `Novo contato do portfólio: ${formData.nome}`,
+          _replyto: formData.email, // Para responder diretamente ao cliente
+        }),
+      });
 
-    setShowSuccess(true);
-    setFormData({ nome: "", email: "", mensagem: "" });
-    setIsSubmitting(false);
+      if (response.ok) {
+        // Sucesso real
+        setShowSuccess(true);
+        setFormData({
+          nome: "",
+          email: "",
+          telefone: "",
+          preferencias: {
+            whatsapp: true,
+            ligacao: false,
+            video: false,
+            email: false,
+          },
+          mensagem: "",
+        });
 
-    setTimeout(() => setShowSuccess(false), 5000);
+        // Eventos de Analytics
+        if (typeof window !== "undefined") {
+          // Meta Pixel - FormSubmit
+          if ((window as any).fbq) {
+            (window as any).fbq("track", "Lead", {
+              content_name: "Formulário de Contato",
+              content_category: "Lead Generation",
+            });
+          }
+
+          // Google Analytics - FormSubmit
+          if ((window as any).gtag) {
+            (window as any).gtag("event", "generate_lead", {
+              event_category: "engagement",
+              event_label: "Formulário de Contato",
+            });
+          }
+        }
+
+        // Esconder sucesso após 5 segundos
+        setTimeout(() => setShowSuccess(false), 5000);
+      } else {
+        // Erro
+        alert("Ocorreu um erro ao enviar a mensagem. Tente novamente.");
+      }
+    } catch (error) {
+      // Erro de rede
+      alert("Ocorreu um erro ao enviar a mensagem. Tente novamente.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    const target = e.target as HTMLInputElement;
+    const { name, value, type, checked } = target;
+
+    if (type === "checkbox") {
+      setFormData((prev) => ({
+        ...prev,
+        preferencias: {
+          ...prev.preferencias,
+          [name]: checked,
+        },
+      }));
+    } else {
+      setFormData((prev) => ({ ...prev, [name]: value }));
+    }
+
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: "" }));
     }
@@ -122,49 +206,7 @@ export default function Contato() {
               </p>
             </div>
 
-            <div className="space-y-6">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-gradient-to-r from-typebot-orange to-typebot-yellow rounded-xl flex items-center justify-center dark:text-white light:text-black text-xl">
-                  📧
-                </div>
-                <div>
-                  <p className="dark:text-white light:text-black font-black">
-                    Email
-                  </p>
-                  <p className="dark:text-typebot-dark-text-secondary light:text-typebot-light-text-secondary">
-                    contato@seusite.com
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-gradient-to-r from-typebot-green to-typebot-cyan rounded-xl flex items-center justify-center dark:text-white light:text-black text-xl">
-                  📱
-                </div>
-                <div>
-                  <p className="dark:text-white light:text-black font-black">
-                    WhatsApp
-                  </p>
-                  <p className="dark:text-typebot-dark-text-secondary light:text-typebot-light-text-secondary">
-                    (51) 998111-9685
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-gradient-to-r from-typebot-purple to-typebot-pink rounded-xl flex items-center justify-center dark:text-white light:text-black text-xl">
-                  💼
-                </div>
-                <div>
-                  <p className="dark:text-white light:text-black font-black">
-                    LinkedIn
-                  </p>
-                  <p className="dark:text-typebot-dark-text-secondary light:text-typebot-light-text-secondary">
-                    /in/seuperfil
-                  </p>
-                </div>
-              </div>
-            </div>
+            <div className="space-y-6"></div>
           </div>
 
           <motion.form onSubmit={handleSubmit} className="space-y-6">
@@ -194,6 +236,76 @@ export default function Contato() {
               {errors.email && (
                 <p className="text-red-500 text-sm mt-2">{errors.email}</p>
               )}
+            </div>
+
+            <div>
+              <input
+                type="tel"
+                name="telefone"
+                value={formData.telefone}
+                onChange={handleChange}
+                placeholder="(51) 98111-9685"
+                className={`w-full px-6 py-4 dark:bg-typebot-dark-surface/50 light:bg-typebot-light-surface/50 backdrop-blur-sm dark:border dark:border-typebot-dark-border/40 light:border light:border-typebot-light-border/40 rounded-2xl dark:text-white light:text-black dark:placeholder-typebot-dark-text-secondary light:placeholder-typebot-light-text-secondary transition-all duration-300 focus:dark:border-typebot-orange focus:light:border-typebot-orange focus:shadow-glow focus:outline-none ${errors.telefone ? "border-red-500" : ""}`}
+              />
+              {errors.telefone && (
+                <p className="text-red-500 text-sm mt-2">{errors.telefone}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="dark:text-white light:text-black font-black mb-3 block">
+                Preferência de contato
+              </label>
+              <div className="grid grid-cols-2 gap-4">
+                <label className="flex items-center gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="whatsapp"
+                    checked={formData.preferencias.whatsapp}
+                    onChange={handleChange}
+                    className="w-5 h-5 text-typebot-orange focus:ring-typebot-orange"
+                  />
+                  <span className="dark:text-white light:text-black">
+                    📱 WhatsApp
+                  </span>
+                </label>
+                <label className="flex items-center gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="ligacao"
+                    checked={formData.preferencias.ligacao}
+                    onChange={handleChange}
+                    className="w-5 h-5 text-typebot-orange focus:ring-typebot-orange"
+                  />
+                  <span className="dark:text-white light:text-black">
+                    📞 Ligação
+                  </span>
+                </label>
+                <label className="flex items-center gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="video"
+                    checked={formData.preferencias.video}
+                    onChange={handleChange}
+                    className="w-5 h-5 text-typebot-orange focus:ring-typebot-orange"
+                  />
+                  <span className="dark:text-white light:text-black">
+                    📹 Vídeo chamada
+                  </span>
+                </label>
+                <label className="flex items-center gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    name="email"
+                    checked={formData.preferencias.email}
+                    onChange={handleChange}
+                    className="w-5 h-5 text-typebot-orange focus:ring-typebot-orange"
+                  />
+                  <span className="dark:text-white light:text-black">
+                    📧 Email
+                  </span>
+                </label>
+              </div>
             </div>
 
             <div>

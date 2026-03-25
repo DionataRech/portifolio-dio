@@ -58,10 +58,10 @@ export default function Hero() {
           viewport={{ once: false, amount: 0.3 }}
         >
           <div className="relative inline-block">
-            <div className="w-24 h-24 sm:w-28 sm:h-28 lg:w-32 lg:h-32 rounded-full overflow-hidden border-4 border-typebot-purple shadow-glow-lg mx-auto">
+            <div className="w-40 h-40 sm:w-44 sm:h-44 lg:w-48 lg:h-48 rounded-full overflow-hidden border-4 border-typebot-purple shadow-glow-lg mx-auto">
               <img
-                src="https://via.placeholder.com/150x150/8B5CF6/FFFFFF?text=D"
-                alt="Dionata"
+                src="/images/dionata-perfil.png"
+                alt="Dionata - Marketing de Performance"
                 className="w-full h-full object-cover"
               />
             </div>

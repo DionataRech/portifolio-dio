@@ -4,10 +4,41 @@ import { motion } from "framer-motion";
 
 export default function Footer() {
   const socialLinks = [
-    { icon: "💼", href: "#", label: "LinkedIn" },
-    { icon: "📷", href: "#", label: "Instagram" },
-    { icon: "📱", href: "#", label: "WhatsApp" },
-    { icon: "💻", href: "#", label: "GitHub" },
+    {
+      icon: "/icons/linkedin.svg",
+      href: "https://www.linkedin.com/in/dionata-rech-93328214b/",
+      label: "LinkedIn",
+    },
+    {
+      icon: "/icons/instagram.svg",
+      href: "https://www.instagram.com/dionata.rech/",
+      label: "Instagram",
+    },
+    {
+      icon: "/icons/whatsapp.svg",
+      href: "https://wa.me/5551981119685",
+      label: "WhatsApp",
+    },
+    {
+      icon: "/icons/github.svg",
+      href: "https://github.com/DionataRech",
+      label: "GitHub",
+    },
+    {
+      icon: "/icons/facebook.svg",
+      href: "https://www.facebook.com/dionata.rech?locale=pt_BR",
+      label: "Facebook",
+    },
+    {
+      icon: "/icons/tiktok.svg",
+      href: "https://www.tiktok.com/@dionata.rech",
+      label: "TikTok",
+    },
+    {
+      icon: "/icons/gmail.svg",
+      href: "mailto:dionata.rech@gmail.com",
+      label: "Email",
+    },
   ];
 
   return (
@@ -40,12 +71,18 @@ export default function Footer() {
               <motion.a
                 key={index}
                 href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
                 aria-label={social.label}
-                className="w-12 h-12 bg-gradient-to-r from-typebot-purple to-typebot-pink rounded-xl flex items-center justify-center dark:text-white light:text-black transition-all duration-300 hover:shadow-glow-lg"
+                className="w-12 h-12 flex items-center justify-center transition-all duration-300 hover:shadow-glow-lg"
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.95 }}
               >
-                <span className="text-xl">{social.icon}</span>
+                <img
+                  src={social.icon}
+                  alt={social.label}
+                  className="w-10 h-10"
+                />
               </motion.a>
             ))}
           </motion.div>
