@@ -61,30 +61,52 @@ export default function Footer() {
           </motion.div>
 
           <motion.div
-            className="flex gap-4"
+            className="flex flex-col gap-4"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
             viewport={{ once: true }}
           >
-            {socialLinks.map((social, index) => (
-              <motion.a
-                key={index}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={social.label}
-                className="w-12 h-12 flex items-center justify-center transition-all duration-300 hover:shadow-glow-lg"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <img
-                  src={social.icon}
-                  alt={social.label}
-                  className="w-10 h-10"
-                />
-              </motion.a>
-            ))}
+            <div className="flex gap-4 justify-center md:justify-end">
+              {socialLinks.slice(0, 3).map((social, index) => (
+                <motion.a
+                  key={index}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={social.label}
+                  className="w-12 h-12 flex items-center justify-center transition-all duration-300 hover:shadow-glow-lg"
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <img
+                    src={social.icon}
+                    alt={social.label}
+                    className="w-10 h-10"
+                  />
+                </motion.a>
+              ))}
+            </div>
+            <div className="flex gap-4 justify-center md:justify-end">
+              {socialLinks.slice(3).map((social, index) => (
+                <motion.a
+                  key={index + 3}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={social.label}
+                  className="w-12 h-12 flex items-center justify-center transition-all duration-300 hover:shadow-glow-lg"
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <img
+                    src={social.icon}
+                    alt={social.label}
+                    className="w-10 h-10"
+                  />
+                </motion.a>
+              ))}
+            </div>
           </motion.div>
         </div>
 
